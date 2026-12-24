@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kinetic Liquid-Mercury Ferrofluid Jelly Singularity</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #020308;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            color: #f8fafc;
+        }
+        #webgl-container {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 1;
+            pointer-events: none;
+        }
+        .ui-overlay {
+            position: fixed;
+            top: 24px;
+            left: 24px;
+            z-index: 10;
+            pointer-events: auto;
+            background: rgba(6, 9, 20, 0.75);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 20px;
+            max-width: 320px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease;
+        }
+        .ui-overlay.collapsed {
+            transform: translateY(-120%) scale(0.95);
+            opacity: 0;
+            pointer-events: none;
+        }
+        .ui-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+        .ui-title {
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            color: #00F5FF;
+        }
+        .ui-toggle-btn {
+            position: fixed;
+            top: 24px;
+            left: 24px;
+            z-index: 11;
+            background: rgba(6, 9, 20, 0.85);
+            border: 1px solid rgba(0, 245, 255, 0.3);
+            color: #00F5FF;
+            padding: 8px 14px;
+            font-size: 12px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            pointer-events: auto;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            transition: all 0.2s ease;
+        }
+        .ui-toggle-btn:hover {
+            background: rgba(0, 245, 255, 0.15);
+            border-color: #00F5FF;
+        }
+        .control-group {
+            margin-bottom: 12px;
+        }
+        .control-group label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #94a3b8;
+            margin-bottom: 4px;
+        }
+        .control-group input[type="range"] {
+            width: 100%;
+            accent-color: #00F5FF;
+            cursor: pointer;
+        }
+        .status-bar {
+            font-size: 11px;
+            color: #64748b;
+            text-align: center;
+            margin-top: 12px;
+            border-top: 1px solid rgba(255,255,255,0.06);
+            padding-top: 10px;
+        }
+    </style>
+    <!-- Import map for Three.js and addons -->
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+          "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+        }
+      }
+    </script>
+</head>
+<body>
+    <button class="ui-toggle-btn" id="toggleUI">⚙ Controls</button>
+
+    <div class="ui-overlay" id="uiOverlay">
+        <div class="ui-header">
+            <span class="ui-title">Ferrofluid Singularity</span>
+            <button id="closeUI" style="background:none; border:none; color:#94a3b8; cursor:pointer; font-size:16px;">&times;</button>
+        </div>
+        <div class="control-group">
+            <label><span>Jelly Bounce / Wobble</span><span id="valWobble">1.0</span></label>
+            <input type="range" id="paramWobble" min="0" max="2" step="0.05" value="1.0">
+        </div>
+        <div class="control-group">
+            <label><span>Spike Vibrancy</span><span id="valSpikes">1.0</span></label>
+            <input type="range" id="paramSpikes" min="0" max="2.5" step="0.05" value="1.0">
+        </div>
+        <div class="control-group">
+            <label><span>Bloom Intensity</span><span id="valBloom">1.2</span></label>
+            <input type="range" id="paramBloom" min="0" max="3" step="0.1" value="1.2">
+        </div>
+        <div class="status-bar">
+            Interactive WebGL 2.0 • 60 FPS
+        </div>
+    </div>
+
+    <div id="webgl-container"></div>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+        import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+        import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+        import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+        import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+        // UI toggles
+        const uiOverlay = document.getElementById('uiOverlay');
+        document.getElementById('toggleUI').addEventListener('click', () => uiOverlay.classList.toggle('collapsed'));
+        document.getElementById('closeUI').addEventListener('click', () => uiOverlay.classList.add('collapsed'));
+
+        const params = {
+            wobble: 1.0,
+            spikes: 1.0,
+            bloom: 1.2
+        };
+
+        document.getElementById('paramWobble').addEventListener('input', (e) => { params.wobble = parseFloat(e.target.value); document.getElementById('valWobble').textContent = params.wobble.toFixed(2); });
+        document.getElementById('paramSpikes').addEventListener('input', (e) => { params.spikes = parseFloat(e.target.value); document.getElementById('valSpikes').textContent = params.spikes.toFixed(2); });
+        document.getElementById('paramBloom').addEventListener('input', (e) => { params.bloom = parseFloat(e.target.value); document.getElementById('valBloom').textContent = params.bloom.toFixed(1); if (bloomPass) bloomPass.strength = params.bloom; });
+
+        // Scene Setup
+        const container = document.getElementById('webgl-container');
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color('#020308');
+        scene.fog = new THREE.FogExp2('#020308', 0.035);
+
+        const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.set(0, 0, 7.5);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.1;
+        renderer.outputColorSpace = THREE.SRGBColorSpace;
+        container.appendChild(renderer.domElement);
+
+        // Procedural Studio Lighting via PMREMGenerator
+        const pmremGenerator = new THREE.PMREMGenerator(renderer);
+        pmremGenerator.compileEquirectangularShader();
+
+        function createStudioEnvironment() {
+            const envScene = new THREE.Scene();
+            envScene.background = new THREE.Color('#020308');
+
+            // High intensity colored light strips for exquisite reflections on liquid chrome
+            const stripMat1 = new THREE.MeshBasicMaterial({ color: new THREE.Color('#00F5FF') }); // Electric Cyan
+            const stripMat2 = new THREE.MeshBasicMaterial({ color: new THREE.Color('#FF2A85') }); // Plasma Magenta
+            const stripMat3 = new THREE.MeshBasicMaterial({ color: new THREE.Color('#7C3AED') }); // Ultraviolet
+            const stripMat4 = new THREE.MeshBasicMaterial({ color: new THREE.Color('#2563EB') }); // Acid Cobalt
+            const stripMat5 = new THREE.MeshBasicMaterial({ color: new THREE.Color('#F8FAFC') }); // Ice White
+
+            const planeGeo = new THREE.PlaneGeometry(10, 10);
+
+            const m1 = new THREE.Mesh(planeGeo, stripMat1);
+            m1.position.set(0, 10, 0); m1.rotation.x = Math.PI / 2;
+            envScene.add(m1);
+
+            const m2 = new THREE.Mesh(planeGeo, stripMat2);
+            m2.position.set(10, 0, 0); m2.rotation.y = -Math.PI / 2;
+            envScene.add(m2);
+
+            const m3 = new THREE.Mesh(planeGeo, stripMat3);
+            m3.position.set(-10, 0, 0); m3.rotation.y = Math.PI / 2;
+            envScene.add(m3);
+
+            const m4 = new THREE.Mesh(planeGeo, stripMat4);
+            m4.position.set(0, -10, 0); m4.rotation.x = -Math.PI / 2;
+            envScene.add(m4);
+
+            const m5 = new THREE.Mesh(planeGeo, stripMat5);
+            m5.position.set(0, 0, 10);
+            envScene.add(m5);
+
+            const renderTarget = pmremGenerator.fromScene(envScene, 0.02);
+            pmremGenerator.dispose();
+            return renderTarget.texture;
+        }
+
+        const studioEnvMap = createStudioEnvironment();
+        scene.environment = studioEnvMap;
+
+        // Background Micro Dust Motes
+        const dustCount = 350;
+        const dustGeo = new THREE.BufferGeometry();
+        const dustPos = new Float32Array(dustCount * 3);
+        for(let i = 0; i < dustCount * 3; i += 3) {
+            dustPos[i] = (Math.random() - 0.5) * 20;
+            dustPos[i+1] = (Math.random() - 0.5) * 20;
+            dustPos[i+2] = (Math.random() - 0.5) * 20;
+        }
+        dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+        const dustMat = new THREE.PointsMaterial({
+            color: 0x00F5FF,
+            size: 0.03,
+            transparent: true,
+            opacity: 0.4,
+            blending: THREE.AdditiveBlending
+        });
+        const dustSystem = new THREE.Points(dustGeo, dustMat);
+        scene.add(dustSystem);
+
+        // Orbiting Liquid Droplets (25 micro-droplets)
+        const dropletCount = 25;
+        const dropletGeo = new THREE.SphereGeometry(0.06, 32, 32);
+        const dropletMat = new THREE.MeshPhysicalMaterial({
+            color: 0x0a0c16,
+            metalness: 1.0,
+            roughness: 0.06,
+            clearcoat: 1.0,
+            clearcoatRoughness: 0.02,
+            envMap: studioEnvMap,
+            iridescence: 1.0,
+            iridescenceIOR: 1.5,
+            iridescenceThicknessRange: [150, 900]
+        });
+        const instancedDroplets = new THREE.InstancedMesh(dropletGeo, dropletMat, dropletCount);
+        const dummy = new THREE.Object3D();
+        const dropletData = [];
+        for(let i = 0; i < dropletCount; i++) {
+            const phi = Math.acos(-1 + (2 * i) / dropletCount);
+            const theta = Math.sqrt(dropletCount * Math.PI) * phi;
+            dropletData.push({
+                basePhi: phi,
+                baseTheta: theta,
+                radius: 2.2 + Math.random() * 1.2,
+                speed: 0.3 + Math.random() * 0.5,
+                phase: Math.random() * Math.PI * 2
+            });
+        }
+        scene.add(instancedDroplets);
+
+        // Main Ferrofluid Jelly Singularity Geometry & Custom Material
+        // High subdivision icosahedron for ultra-smooth fluid waves and needle spikes
+        const sphereGeo = new THREE.IcosahedronGeometry(1.75, 128);
+
+        // Custom Shader injection for MeshPhysicalMaterial
+        const customUniforms = {
+            uTime: { value: 0 },
+            uPointer3D: { value: new THREE.Vector3(0, 0, 0) },
+            uPointerVel: { value: 0 },
+            uRippleTime: { value: -10.0 },
+            uRippleOrigin: { value: new THREE.Vector3(0, 0, 0) },
+            uWobbleMult: { value: 1.0 },
+            uSpikeMult: { value: 1.0 }
+        };
+
+        const baseMaterial = new THREE.MeshPhysicalMaterial({
+            color: 0x04060d,
+            metalness: 1.0,
+            roughness: 0.08,
+            clearcoat: 1.0,
+            clearcoatRoughness: 0.04,
+            envMap: studioEnvMap,
+            iridescence: 1.0,
+            iridescenceIOR: 1.5,
+            iridescenceThicknessRange: [150, 900]
+        });
+
+        baseMaterial.onBeforeCompile = (shader) => {
+            shader.uniforms.uTime = customUniforms.uTime;
+            shader.uniforms.uPointer3D = customUniforms.uPointer3D;
+            shader.uniforms.uPointerVel = customUniforms.uPointerVel;
+            shader.uniforms.uRippleTime = customUniforms.uRippleTime;
+            shader.uniforms.uRippleOrigin = customUniforms.uRippleOrigin;
+            shader.uniforms.uWobbleMult = customUniforms.uWobbleMult;
+            shader.uniforms.uSpikeMult = customUniforms.uSpikeMult;
+
+            // Inject GLSL noise and displacement functions into vertex shader
+            shader.vertexShader = `
+                uniform float uTime;
+                uniform vec3 uPointer3D;
+                uniform float uPointerVel;
+                uniform float uRippleTime;
+                uniform vec3 uRippleOrigin;
+                uniform float uWobbleMult;
+                uniform float uSpikeMult;
+
+                // Simplex noise implementation
+                vec3 mod289(vec3 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
+                vec4 mod289(vec4 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
+                vec4 permute(vec4 x) { return mod289(((x*34.0)+1.0)*x); }
+                vec4 taylorInvSqrt(vec4 r) { return 1.79284291400159 - 0.85373472095314 * r; }
+
+                float snoise(vec3 v) {
+                    const vec2 C = vec2(1.0/6.0, 1.0/3.0);
+                    const vec4 D = vec4(0.0, 0.5, 1.0, 2.0);
+                    vec3 i  = floor(v + dot(v, C.yyy));
+                    vec3 x0 = v - i + dot(i, C.xxx);
+                    vec3 g = step(x0.yzx, x0.xyz);
+                    vec3 l = 1.0 - g;
+                    vec3 i1 = min(g.xyz, l.zxy);
+                    vec3 i2 = max(g.xyz, l.zxy);
+                    vec3 x1 = x0 - i1 + C.xxx;
+                    vec3 x2 = x0 - i2 + C.yyy;
+                    vec3 x3 = x0 - D.yyy;
+                    i = mod289(i);
+                    vec4 p = permute(permute(permute(
+                                i.z + vec4(0.0, i1.z, i2.z, 1.0))
+                            + i.y + vec4(0.0, i1.y, i2.y, 1.0))
+                            + i.x + vec4(0.0, i1.x, i2.x, 1.0));
+                    float n_ = 0.142857142857;
+                    vec3 ns = n_ * D.wyz - D.xzx;
+                    vec4 j = p - 49.0 * floor(p * ns.z);
+                    vec4 x_ = floor(j * ns.z);
+                    vec4 y_ = floor(j - 7.0 * x_);
+                    vec4 x = x_ *ns.x + ns.yyyy;
+                    vec4 y = y_ *ns.x + ns.yyyy;
+                    vec4 h = 1.0 - abs(x) - abs(y);
+                    vec4 b0 = vec4(x.xy, y.xy);
+                    vec4 b1 = vec4(x.zw, y.zw);
+                    vec4 s0 = floor(b0)*2.0 + 1.0;
+                    vec4 s1 = floor(b1)*2.0 + 1.0;
+                    vec4 sh = -step(h, vec4(0.0));
+                    vec4 a0 = b0.xyxy + s0.xyxy * sh.xxyy;
+                    vec4 a1 = b1.xyxy + s1.xyxy * sh.zzww;
+                    vec3 p0 = vec3(a0.xy, h.x);
+                    vec3 p1 = vec3(a0.zw, h.y);
+                    vec3 p2 = vec3(a1.xy, h.z);
+                    vec3 p3 = vec3(a1.zw, h.w);
+                    vec4 norm = taylorInvSqrt(vec4(dot(p0,p0), dot(p1,p1), dot(p2, p2), dot(p3,p3)));
+                    p0 *= norm.x;
+                    p1 *= norm.y;
+                    p2 *= norm.z;
+                    p3 *= norm.w;
+                    vec4 m = max(0.6 - vec4(dot(x0,x0), dot(x1,x1), dot(x2,x2), dot(x3,x3)), 0.0);
+                    m = m * m;
+                    return 42.0 * dot(m*m, vec4(dot(p0,x0), dot(p1,x1), dot(p2,x2), dot(p3,x3)));
+                }
+
+                // Total displacement function returning displaced position
+                vec3 calculateDisplacement(vec3 pos) {
+                    vec3 normPos = normalize(pos);
+
+                    // Multi-octave jelly breathing & rolling waves
+                    float noise1 = snoise(normPos * 1.5 + uTime * 0.6);
+                    float noise2 = snoise(normPos * 3.0 - uTime * 0.9) * 0.5;
+                    float jellyWave = (noise1 + noise2) * 0.25 * uWobbleMult;
+
+                    // Magnetic ferrofluid spikes: high-frequency sharp peaks pointing outward
+                    float spikeNoise = snoise(normPos * 5.0 + uTime * 1.2);
+                    float sharpSpikes = pow(abs(spikeNoise), 2.2) * 0.35 * uSpikeMult;
+
+                    // Cursor magnetic attractor pull (spikes cluster and point toward cursor)
+                    float distToPtr = distance(pos, uPointer3D);
+                    float ptrPull = smoothstep(2.5, 0.0, distToPtr) * 0.45;
+                    float ptrSpike = pow(abs(snoise(normPos * 8.0 - uTime * 2.0)), 1.5) * ptrPull * uSpikeMult;
+
+                    // Click shockwave ring pulse
+                    float timeSinceRipple = uTime - uRippleTime;
+                    float ringDist = distance(pos, uRippleOrigin);
+                    float shockwave = 0.0;
+                    if(timeSinceRipple >= 0.0 && timeSinceRipple < 2.0) {
+                        float waveFront = timeSinceRipple * 4.0;
+                        float ringWidth = 0.4;
+                        float distFromRing = abs(ringDist - waveFront);
+                        if(distFromRing < ringWidth) {
+                            shockwave = (1.0 - distFromRing / ringWidth) * smoothstep(2.0, 0.0, timeSinceRipple) * 0.3;
+                        }
+                    }
+
+                    float totalDisp = jellyWave + sharpSpikes + ptrSpike + shockwave;
+                    return pos + normPos * totalDisp;
+                }
+            ` + shader.vertexShader;
+
+            // Override normal and vertex transformation in vertex shader with exact displaced normal calculation
+            shader.vertexShader = shader.vertexShader.replace(
+                '#include <beginnormal_vertex>',
+                `
+                #include <beginnormal_vertex>
+
+                // Construct orthogonal tangents on sphere surface for flawless displaced normals
+                vec3 p0 = position;
+                vec3 displacedPos = calculateDisplacement(p0);
+
+                // Tangent 1 offset
+                vec3 tangent1 = normalize(cross(position, vec3(0.0, 1.0, 0.0)));
+                if(length(tangent1) < 0.1) tangent1 = normalize(cross(position, vec3(1.0, 0.0, 0.0)));
+                vec3 p1 = position + tangent1 * 0.005;
+                vec3 displacedP1 = calculateDisplacement(p1);
+
+                // Tangent 2 offset
+                vec3 tangent2 = normalize(cross(position, tangent1));
+                vec3 p2 = position + tangent2 * 0.005;
+                vec3 displacedP2 = calculateDisplacement(p2);
+
+                vec3 vT1 = normalize(displacedP1 - displacedPos);
+                vec3 vT2 = normalize(displacedP2 - displacedPos);
+                objectNormal = normalize(cross(vT1, vT2));
+                vNormal = normalMatrix * objectNormal;
+                `
+            );
+
+            shader.vertexShader = shader.vertexShader.replace(
+                '#include <begin_vertex>',
+                `
+                #include <begin_vertex>
+                transformed = displacedPos;
+                `
+            );
+        };
+
+        const singularityMesh = new THREE.Mesh(sphereGeo, baseMaterial);
+        scene.add(singularityMesh);
+
+        // Post-Processing with UnrealBloomPass
+        const renderScene = new RenderPass(scene, camera);
+        const bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), params.bloom, 0.4, 0.85);
+        const outputPass = new OutputPass();
+
+        const composer = new EffectComposer(renderer);
+        composer.addPass(renderScene);
+        composer.addPass(bloomPass);
+        composer.addPass(outputPass);
+
+        // Pointer Tracking & Physics Spring-Damper Oscillators
+        const raycaster = new THREE.Raycaster();
+        const planeZ = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
+        const mouse2D = new THREE.Vector2(-100, -100);
+        const targetPointer3D = new THREE.Vector3(0, 0, 0);
+        const currentPointer3D = new THREE.Vector3(0, 0, 0);
+
+        // Spring-Damper physics state for blob rotation and position
+        const blobPhysics = {
+            pos: new THREE.Vector3(0, 0, 0),
+            vel: new THREE.Vector3(0, 0, 0),
+            rot: new THREE.Vector3(0, 0, 0),
+            rotVel: new THREE.Vector3(0, 0, 0),
+            stiffness: 120.0,
+            damping: 14.0
+        };
+
+        let pointerVelMag = 0;
+        let lastPointerPos = new THREE.Vector2();
+
+        window.addEventListener('pointermove', (e) => {
+            mouse2D.x = (e.clientX / window.innerWidth) * 2 - 1;
+            mouse2D.y = -(e.clientY / window.innerHeight) * 2 + 1;
+
+            const dx = e.clientX - lastPointerPos.x;
+            const dy = e.clientY - lastPointerPos.y;
+            pointerVelMag = Math.min(Math.sqrt(dx*dx + dy*dy) * 0.05, 2.0);
+            lastPointerPos.set(e.clientX, e.clientY);
+
+            raycaster.setFromCamera(mouse2D, camera);
+            const target = new THREE.Vector3();
+            raycaster.ray.intersectPlane(planeZ, target);
+            if(target) {
+                targetPointer3D.copy(target);
+            }
+        });
+
+        window.addEventListener('pointerdown', (e) => {
+            raycaster.setFromCamera(mouse2D, camera);
+            const target = new THREE.Vector3();
+            raycaster.ray.intersectPlane(planeZ, target);
+            if(target) {
+                customUniforms.uRippleTime.value = clock.getElapsedTime();
+                customUniforms.uRippleOrigin.value.copy(target);
+            }
+        });
+
+        // Resize handler
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            composer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // Animation Loop with Spring-Damper Physics
+        const clock = new THREE.Clock();
+        let lastTime = 0;
+
+        function animate(timestamp) {
+            requestAnimationFrame(animate);
+
+            const elapsedTime = clock.getElapsedTime();
+            const deltaTime = Math.min((timestamp - lastTime) * 0.001, 0.1);
+            lastTime = timestamp;
+
+            if(document.hidden) return; // Pause when tab hidden
+
+            customUniforms.uTime.value = elapsedTime;
+            customUniforms.uWobbleMult.value = params.wobble;
+            customUniforms.uSpikeMult.value = params.spikes;
+
+            // Smooth pointer with spring-damper
+            currentPointer3D.lerp(targetPointer3D, 0.1);
+            customUniforms.uPointer3D.value.copy(currentPointer3D);
+            pointerVelMag *= 0.92;
+            customUniforms.uPointerVel.value = pointerVelMag;
+
+            // Spring-damper physics for blob tilt/rotation reacting to mouse position
+            const targetRotX = currentPointer3D.y * 0.3;
+            const targetRotY = -currentPointer3D.x * 0.3;
+
+            blobPhysics.rotVel.x += (targetRotX - blobPhysics.rot.x) * blobPhysics.stiffness * deltaTime;
+            blobPhysics.rotVel.y += (targetRotY - blobPhysics.rot.y) * blobPhysics.stiffness * deltaTime;
+            blobPhysics.rotVel.multiplyScalar(1.0 - blobPhysics.damping * deltaTime);
+            blobPhysics.rot.addScaledVector(blobPhysics.rotVel, deltaTime);
+
+            singularityMesh.rotation.x = blobPhysics.rot.x;
+            singularityMesh.rotation.y = blobPhysics.rot.y + elapsedTime * 0.15;
+
+            // Update orbiting liquid micro-droplets
+            for(let i = 0; i < dropletCount; i++) {
+                const d = dropletData[i];
+                const angle = elapsedTime * d.speed + d.phase;
+                const r = d.radius + Math.sin(elapsedTime * 2.0 + d.phase) * 0.15;
+
+                const x = Math.sin(d.basePhi + angle * 0.2) * Math.cos(d.baseTheta + angle) * r;
+                const y = Math.cos(d.basePhi + angle * 0.3) * r;
+                const z = Math.sin(d.basePhi + angle * 0.2) * Math.sin(d.baseTheta + angle) * r;
+
+                dummy.position.set(x, y, z);
+
+                // Elastic scatter/repulsion when cursor gets close
+                const distToCursor = dummy.position.distanceTo(currentPointer3D);
+                if(distToCursor < 2.0) {
+                    const pushDir = dummy.position.clone().sub(currentPointer3D).normalize();
+                    dummy.position.addScaledVector(pushDir, (2.0 - distToCursor) * 0.4);
+                }
+
+                const scale = 0.8 + Math.sin(elapsedTime * 4.0 + d.phase) * 0.2;
+                dummy.scale.set(scale, scale, scale);
+                dummy.updateMatrix();
+                instancedDroplets.setMatrixAt(i, dummy.matrix);
+            }
+            instancedDroplets.instanceMatrix.needsUpdate = true;
+
+            // Camera parallax shift based on cursor
+            camera.position.x += (currentPointer3D.x * 0.3 - camera.position.x) * 0.05;
+            camera.position.y += (currentPointer3D.y * 0.3 - camera.position.y) * 0.05;
+            camera.lookAt(0, 0, 0);
+
+            composer.render();
+        }
+
+        requestAnimationFrame(animate);
+    </script>
+</body>
+</html>

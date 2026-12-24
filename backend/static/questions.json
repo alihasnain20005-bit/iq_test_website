@@ -1,0 +1,484 @@
+{
+  "questions": [
+    {
+      "id": 1,
+      "type": "sequence",
+      "question": "Which number comes next in the sequence: 1, 1, 2, 3, 5, 8, ?",
+      "options": [
+        {"id": "A", "text": "11"},
+        {"id": "B", "text": "13"},
+        {"id": "C", "text": "15"},
+        {"id": "D", "text": "21"}
+      ],
+      "correct_answer": "B"
+    },
+    {
+      "id": 2,
+      "type": "logic",
+      "question": "If all Bloops are Razzies and no Razzies are Lazies, which statement is true?",
+      "options": [
+        {"id": "A", "text": "Some Bloops are Lazies"},
+        {"id": "B", "text": "No Bloops are Lazies"},
+        {"id": "C", "text": "All Bloops are Lazies"},
+        {"id": "D", "text": "Cannot determine"}
+      ],
+      "correct_answer": "B"
+    },
+    {
+      "id": 3,
+      "type": "number",
+      "question": "What is the next number in the sequence: 2, 6, 12, 20, 30, ?",
+      "options": [
+        {"id": "A", "text": "42"},
+        {"id": "B", "text": "44"},
+        {"id": "C", "text": "46"},
+        {"id": "D", "text": "48"}
+      ],
+      "correct_answer": "A"
+    },
+    {
+      "id": 4,
+      "type": "arithmetic",
+      "question": "What is 4 squared?",
+      "options": [
+        {"id": "A", "text": "12"},
+        {"id": "B", "text": "16"},
+        {"id": "C", "text": "18"},
+        {"id": "D", "text": "20"}
+      ],
+      "correct_answer": "B"
+    },
+    {
+      "id": 5,
+      "type": "verbal",
+      "question": "Choose the word most similar in meaning to: ENIGMA",
+      "options": [
+        {"id": "A", "text": "Secret"},
+        {"id": "B", "text": "Puzzle"},
+        {"id": "C", "text": "Mystery"},
+        {"id": "D", "text": "Riddle"}
+      ],
+      "correct_answer": "C"
+    },
+    {
+      "id": 6,
+      "type": "sequence",
+      "question": "What is the missing number: 3, 9, 27, 81, ?",
+      "options": [
+        {"id": "A", "text": "162"},
+        {"id": "B", "text": "243"},
+        {"id": "C", "text": "324"},
+        {"id": "D", "text": "729"}
+      ],
+      "correct_answer": "B"
+    },
+    {
+      "id": 7,
+      "type": "logic",
+      "question": "All roses are flowers. Some flowers fade quickly. Therefore:",
+      "options": [
+        {"id": "A", "text": "All roses fade quickly"},
+        {"id": "B", "text": "Some roses fade quickly"},
+        {"id": "C", "text": "Some flowers are roses"},
+        {"id": "D", "text": "None of the above necessarily follows"}
+      ],
+      "correct_answer": "D"
+    },
+    {
+      "id": 8,
+      "type": "spatial",
+      "question": "How many faces does a regular dodecahedron have?",
+      "options": [
+        {"id": "A", "text": "8"},
+        {"id": "B", "text": "10"},
+        {"id": "C", "text": "12"},
+        {"id": "D", "text": "20"}
+      ],
+      "correct_answer": "C"
+    },
+    {
+      "id": 9,
+      "type": "verbal",
+      "question": "Choose the antonym for: MITIGATE",
+      "options": [
+        {"id": "A", "text": "Aggravate"},
+        {"id": "B", "text": "Alleviate"},
+        {"id": "C", "text": "Lessen"},
+        {"id": "D", "text": "Smooth"}
+      ],
+      "correct_answer": "A"
+    },
+    {
+      "id": 10,
+      "type": "number",
+      "question": "If 5 machines take 5 minutes to make 5 widgets, how long would 100 machines take to make 100 widgets?",
+      "options": [
+        {"id": "A", "text": "100 minutes"},
+        {"id": "B", "text": "5 minutes"},
+        {"id": "C", "text": "1 minute"},
+        {"id": "D", "text": "500 minutes"}
+      ],
+      "correct_answer": "B"
+    },
+    {
+      "id": 11,
+      "type": "sequence",
+      "question": "Complete the series: 2, 3, 5, 7, 11, 13, ?",
+      "options": [
+        {"id": "A", "text": "15"},
+        {"id": "B", "text": "17"},
+        {"id": "C", "text": "19"},
+        {"id": "D", "text": "21"}
+      ],
+      "correct_answer": "B"
+    },
+    {
+      "id": 12,
+      "type": "verbal",
+      "question": "CANDID is to SECRETIVE as BRAVE is to:",
+      "options": [
+        {"id": "A", "text": "Courageous"},
+        {"id": "B", "text": "Cowardly"},
+        {"id": "C", "text": "Fearless"},
+        {"id": "D", "text": "Bold"}
+      ],
+      "correct_answer": "B"
+    },
+    {
+      "id": 13,
+      "type": "arithmetic",
+      "question": "What is 15% of 240?",
+      "options": [
+        {"id": "A", "text": "32"},
+        {"id": "B", "text": "36"},
+        {"id": "C", "text": "40"},
+        {"id": "D", "text": "42"}
+      ],
+      "correct_answer": "B"
+    },
+    {
+      "id": 14,
+      "type": "logic",
+      "question": "If yesterday was two days before Monday, what day is today?",
+      "options": [
+        {"id": "A", "text": "Friday"},
+        {"id": "B", "text": "Saturday"},
+        {"id": "C", "text": "Sunday"},
+        {"id": "D", "text": "Thursday"}
+      ],
+      "correct_answer": "A"
+    },
+    {
+      "id": 15,
+      "type": "sequence",
+      "question": "Find the missing number: 8, 27, 64, 125, ?",
+      "options": [
+        {"id": "A", "text": "180"},
+        {"id": "B", "text": "216"},
+        {"id": "C", "text": "343"},
+        {"id": "D", "text": "512"}
+      ],
+      "correct_answer": "B"
+    },
+    {
+      "id": 16,
+      "type": "spatial",
+      "question": "Which shape has the maximum number of sides among the choices?",
+      "options": [
+        {"id": "A", "text": "Heptagon"},
+        {"id": "B", "text": "Hexagon"},
+        {"id": "C", "text": "Octagon"},
+        {"id": "D", "text": "Pentagon"}
+      ],
+      "correct_answer": "C"
+    },
+    {
+      "id": 17,
+      "type": "verbal",
+      "question": "Choose the word that does not belong:",
+      "options": [
+        {"id": "A", "text": "Python"},
+        {"id": "B", "text": "Cobra"},
+        {"id": "C", "text": "Viper"},
+        {"id": "D", "text": "Lizard"}
+      ],
+      "correct_answer": "D"
+    },
+    {
+      "id": 18,
+      "type": "arithmetic",
+      "question": "Solve for x: 3x - 7 = 20",
+      "options": [
+        {"id": "A", "text": "7"},
+        {"id": "B", "text": "8"},
+        {"id": "C", "text": "9"},
+        {"id": "D", "text": "10"}
+      ],
+      "correct_answer": "C"
+    },
+    {
+      "id": 19,
+      "type": "sequence",
+      "question": "Complete the pattern: Z, X, V, T, R, ?",
+      "options": [
+        {"id": "A", "text": "P"},
+        {"id": "B", "text": "Q"},
+        {"id": "C", "text": "O"},
+        {"id": "D", "text": "N"}
+      ],
+      "correct_answer": "A"
+    },
+    {
+      "id": 20,
+      "type": "logic",
+      "question": "If in a certain code, COMPUTER is written as RFUVQNPC, how is MEDICINE written in that code?",
+      "options": [
+        {"id": "A", "text": "EOJDJEFM"},
+        {"id": "B", "text": "EOJDEJFM"},
+        {"id": "C", "text": "MFEJDCOE"},
+        {"id": "D", "text": "EOJDJEMF"}
+      ],
+      "correct_answer": "A"
+    },
+    {
+      "id": 21,
+      "type": "number",
+      "question": "A train travels 60 miles in 45 minutes. What is its speed in miles per hour?",
+      "options": [
+        {"id": "A", "text": "75"},
+        {"id": "B", "text": "80"},
+        {"id": "C", "text": "90"},
+        {"id": "D", "text": "100"}
+      ],
+      "correct_answer": "B"
+    },
+    {
+      "id": 22,
+      "type": "verbal",
+      "question": "PRAGMATIC means:",
+      "options": [
+        {"id": "A", "text": "Theoretical"},
+        {"id": "B", "text": "Practical"},
+        {"id": "C", "text": "Idealistic"},
+        {"id": "D", "text": "Emotional"}
+      ],
+      "correct_answer": "B"
+    },
+    {
+      "id": 23,
+      "type": "sequence",
+      "question": "What number is 1/4 of 1/2 of 1/5 of 400?",
+      "options": [
+        {"id": "A", "text": "5"},
+        {"id": "B", "text": "10"},
+        {"id": "C", "text": "20"},
+        {"id": "D", "text": "25"}
+      ],
+      "correct_answer": "B"
+    },
+    {
+      "id": 24,
+      "type": "logic",
+      "question": "If 3 cats can catch 3 mice in 3 minutes, how many cats are needed to catch 100 mice in 100 minutes?",
+      "options": [
+        {"id": "A", "text": "1"},
+        {"id": "B", "text": "3"},
+        {"id": "C", "text": "33"},
+        {"id": "D", "text": "100"}
+      ],
+      "correct_answer": "B"
+    },
+    {
+      "id": 25,
+      "type": "spatial",
+      "question": "How many edges does a cube have?",
+      "options": [
+        {"id": "A", "text": "8"},
+        {"id": "B", "text": "10"},
+        {"id": "C", "text": "12"},
+        {"id": "D", "text": "16"}
+      ],
+      "correct_answer": "C"
+    },
+    {
+      "id": 26,
+      "type": "verbal",
+      "question": "EPHEMERAL is most nearly opposite to:",
+      "options": [
+        {"id": "A", "text": "Transient"},
+        {"id": "B", "text": "Permanent"},
+        {"id": "C", "text": "Short-lived"},
+        {"id": "D", "text": "Fragile"}
+      ],
+      "correct_answer": "B"
+    },
+    {
+      "id": 27,
+      "type": "arithmetic",
+      "question": "What is the square root of 144 plus 5 squared?",
+      "options": [
+        {"id": "A", "text": "31"},
+        {"id": "B", "text": "37"},
+        {"id": "C", "text": "29"},
+        {"id": "D", "text": "35"}
+      ],
+      "correct_answer": "B"
+    },
+    {
+      "id": 28,
+      "type": "sequence",
+      "question": "Complete the series: 4, 9, 16, 25, 36, ?",
+      "options": [
+        {"id": "A", "text": "42"},
+        {"id": "B", "text": "45"},
+        {"id": "C", "text": "49"},
+        {"id": "D", "text": "54"}
+      ],
+      "correct_answer": "C"
+    },
+    {
+      "id": 29,
+      "type": "logic",
+      "question": "Which of the following fractions is the largest?",
+      "options": [
+        {"id": "A", "text": "7/8"},
+        {"id": "B", "text": "13/16"},
+        {"id": "C", "text": "3/4"},
+        {"id": "D", "text": "17/20"}
+      ],
+      "correct_answer": "D"
+    },
+    {
+      "id": 30,
+      "type": "verbal",
+      "question": "LACONIC means:",
+      "options": [
+        {"id": "A", "text": "Talkative"},
+        {"id": "B", "text": "Concise"},
+        {"id": "C", "text": "Enthusiastic"},
+        {"id": "D", "text": "Lazy"}
+      ],
+      "correct_answer": "B"
+    },
+    {
+      "id": 31,
+      "type": "sequence",
+      "question": "What comes next: A, D, G, J, M, ?",
+      "options": [
+        {"id": "A", "text": "N"},
+        {"id": "B", "text": "O"},
+        {"id": "C", "text": "P"},
+        {"id": "D", "text": "Q"}
+      ],
+      "correct_answer": "C"
+    },
+    {
+      "id": 32,
+      "type": "number",
+      "question": "If a jacket costs $80 after a 20% discount, what was its original price?",
+      "options": [
+        {"id": "A", "text": "$96"},
+        {"id": "B", "text": "$100"},
+        {"id": "C", "text": "$105"},
+        {"id": "D", "text": "$120"}
+      ],
+      "correct_answer": "B"
+    },
+    {
+      "id": 33,
+      "type": "logic",
+      "question": "Point to a photograph, a man said, 'She is the daughter of my grandfather's only son.' Who is the person?",
+      "options": [
+        {"id": "A", "text": "Sister"},
+        {"id": "B", "text": "Aunt"},
+        {"id": "C", "text": "Cousin"},
+        {"id": "D", "text": "Niece"}
+      ],
+      "correct_answer": "A"
+    },
+    {
+      "id": 34,
+      "type": "verbal",
+      "question": "OBSEQUIOUS is most nearly opposite to:",
+      "options": [
+        {"id": "A", "text": "Fawning"},
+        {"id": "B", "text": "Assertive"},
+        {"id": "C", "text": "Subservient"},
+        {"id": "D", "text": "Compliant"}
+      ],
+      "correct_answer": "B"
+    },
+    {
+      "id": 35,
+      "type": "arithmetic",
+      "question": "What is 2 to the power of 10?",
+      "options": [
+        {"id": "A", "text": "512"},
+        {"id": "B", "text": "1024"},
+        {"id": "C", "text": "2048"},
+        {"id": "D", "text": "4096"}
+      ],
+      "correct_answer": "B"
+    },
+    {
+      "id": 36,
+      "type": "sequence",
+      "question": "Complete the sequence: 10, 14, 23, 39, 64, ?",
+      "options": [
+        {"id": "A", "text": "92"},
+        {"id": "B", "text": "100"},
+        {"id": "C", "text": "104"},
+        {"id": "D", "text": "108"}
+      ],
+      "correct_answer": "B"
+    },
+    {
+      "id": 37,
+      "type": "spatial",
+      "question": "How many degrees are in the interior angle of a regular hexagon?",
+      "options": [
+        {"id": "A", "text": "108"},
+        {"id": "B", "text": "120"},
+        {"id": "C", "text": "135"},
+        {"id": "D", "text": "150"}
+      ],
+      "correct_answer": "B"
+    },
+    {
+      "id": 38,
+      "type": "verbal",
+      "question": "GREGARIOUS means:",
+      "options": [
+        {"id": "A", "text": "Sociable"},
+        {"id": "B", "text": "Reclusive"},
+        {"id": "C", "text": "Aggressive"},
+        {"id": "D", "text": "Melancholy"}
+      ],
+      "correct_answer": "A"
+    },
+    {
+      "id": 39,
+      "type": "number",
+      "question": "A clock shows 3:15. What is the angle between the hour hand and the minute hand?",
+      "options": [
+        {"id": "A", "text": "0 degrees"},
+        {"id": "B", "text": "7.5 degrees"},
+        {"id": "C", "text": "15 degrees"},
+        {"id": "D", "text": "22.5 degrees"}
+      ],
+      "correct_answer": "B"
+    },
+    {
+      "id": 40,
+      "type": "logic",
+      "question": "Which number logically replaces the question mark in a magic square where rows/cols/diagonals sum to 15: [8, 1, 6], [3, 5, 7], [4, 9, ?]",
+      "options": [
+        {"id": "A", "text": "1"},
+        {"id": "B", "text": "2"},
+        {"id": "C", "text": "3"},
+        {"id": "D", "text": "8"}
+      ],
+      "correct_answer": "B"
+    }
+  ]
+}

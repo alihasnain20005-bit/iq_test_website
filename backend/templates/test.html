@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Brain Frame - Take the intelligence test">
+    <meta name="keywords" content="Brain Frame, intelligence, assessment">
+    <title>Brain Frame - Take Test</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Brain Frame</h1>
+            <p>Question {score}/{total}</p>
+        </header>
+
+        <main>
+            <!-- Test will be rendered by JavaScript -->
+            <div id="root"></div>
+        </main>
+
+        <footer>
+            <p>&copy; 2024 Brain Frame Website. All rights reserved.</p>
+        </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/bundle.js') }}"></script>
+</body>
+</html>

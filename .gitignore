@@ -1,0 +1,40 @@
+# Dependencies
+node_modules/
+
+# Build and test outputs
+/frontend/build/
+coverage/
+.coverage
+htmlcov/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+venv/
+.venv/
+
+# Databases (regenerate locally)
+/backend/questions.db
+/backend/questions.db-*
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+*.key
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+
+# Editor
+.vscode/
+.idea/
+*.bak
