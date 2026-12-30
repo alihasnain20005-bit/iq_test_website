@@ -4,7 +4,7 @@
     "backend": {
       "root": "backend",
       "framework": "flask",
-      "entrypoint": "app.py:app",
+      "entrypoint": "app:app",
       "buildCommand": "python populate_db.py"
     },
     "frontend": {
