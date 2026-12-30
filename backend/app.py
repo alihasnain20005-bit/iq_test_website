@@ -21,9 +21,6 @@ CORS(app)
 users_db = {}
 email_subscribers = []
 
-QUESTIONS_PATH = os.path.join(os.path.dirname(__file__), 'static', 'questions.json')
-
-
 import sqlite3
 
 def init_db():
@@ -43,40 +40,17 @@ def init_db():
     conn.commit()
     conn.close()
 
-def populate_dummy_questions(num=400000):
-    """Populate the DB with dummy questions if fewer than `num` exist."""
-    db_path = os.path.join(os.path.dirname(__file__), 'questions.db')
-    conn = sqlite3.connect(db_path)
-    cur = conn.cursor()
-    cur.execute('SELECT COUNT(*) FROM questions')
-    count = cur.fetchone()[0]
-    if count >= num:
-        conn.close()
-        return
-    import random, string
-    types = ['verbal', 'logic', 'spatial', 'sequence', 'number', 'arithmetic', 'memory', 'general']
-    for i in range(count + 1, num + 1):
-        q_type = random.choice(types)
-        question_text = f'Dummy question {i} of type {q_type}?'
-        opts = [
-            {'id': 'A', 'text': f'Option A {i}'},
-            {'id': 'B', 'text': f'Option B {i}'},
-            {'id': 'C', 'text': f'Option C {i}'},
-            {'id': 'D', 'text': f'Option D {i}'}
-        ]
-        correct = random.choice(['A', 'B', 'C', 'D'])
-        cur.execute('INSERT INTO questions (id, type, question, options, correct_answer) VALUES (?,?,?,?,?)',
-                    (i, q_type, question_text, json.dumps(opts), correct))
-    conn.commit()
-    conn.close()
-
 def load_questions():
-    """Load a random set of 50 ultra-hard questions from the SQLite DB."""
+    """Load a random set of 50 questions from the SQLite DB, or an empty set if the DB is unavailable."""
     db_path = os.path.join(os.path.dirname(__file__), 'questions.db')
-    conn = sqlite3.connect(db_path)
-    cur = conn.cursor()
-    cur.execute('SELECT id, type, question, options, correct_answer FROM questions ORDER BY RANDOM() LIMIT 50')
-    rows = cur.fetchall()
+    try:
+        conn = sqlite3.connect(db_path)
+        cur = conn.cursor()
+        cur.execute('SELECT id, type, question, options, correct_answer FROM questions ORDER BY RANDOM() LIMIT 50')
+        rows = cur.fetchall()
+        conn.close()
+    except sqlite3.Error:
+        return {'questions': []}
     questions = []
     for row in rows:
         q_id, q_type, q_text, opts_json, correct = row
@@ -87,11 +61,12 @@ def load_questions():
             'options': json.loads(opts_json),
             'correct_answer': correct
         })
-    conn.close()
     return {'questions': questions}
 
-# Initialize DB on startup (400,000 questions already generated)
-init_db()
+try:
+    init_db()
+except sqlite3.Error:
+    pass
 
 
 
@@ -328,11 +303,14 @@ def submit_answer():
 
     # Load a question by ID from the database
     db_path = os.path.join(os.path.dirname(__file__), 'questions.db')
-    conn = sqlite3.connect(db_path)
-    cur = conn.cursor()
-    cur.execute('SELECT id, type, question, options, correct_answer FROM questions WHERE id = ?', (question_id,))
-    row = cur.fetchone()
-    conn.close()
+    try:
+        conn = sqlite3.connect(db_path)
+        cur = conn.cursor()
+        cur.execute('SELECT id, type, question, options, correct_answer FROM questions WHERE id = ?', (question_id,))
+        row = cur.fetchone()
+        conn.close()
+    except sqlite3.Error:
+        abort(503, 'Database unavailable')
 
     if not row:
         abort(404, 'Question not found')
