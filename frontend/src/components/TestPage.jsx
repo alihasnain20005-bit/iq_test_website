@@ -12,7 +12,7 @@ const TestPage = ({ userName, email }) => {
   const totalQuestions = questions.length;
   const currentQuestion = questions[currentIndex];
 
-  // Fetch 40 randomized questions from the backend database on mount
+  // Fetch 50 randomized questions from the backend database on mount
   useEffect(() => {
     const fetchQuestions = async () => {
       try {
@@ -106,9 +106,9 @@ const TestPage = ({ userName, email }) => {
     <section className="test-section">
       <div className="container">
         {loading && (
-          <div className="test-results card" style={{ textAlign: 'center', padding: '60px' }}>
+          <div className="test-results card loading-state">
             <h2>Evaluating cognitive profile via IRT &amp; Deviation algorithms...</h2>
-            <p style={{ color: 'var(--muted)', marginTop: '12px' }}>Please wait while we compute your exact IQ score.</p>
+            <p className="loading-text">Please wait while we compute your exact IQ score.</p>
           </div>
         )}
 
@@ -143,8 +143,8 @@ const TestPage = ({ userName, email }) => {
               </div>
 
               {/* WAIS-IV Index breakdown */}
-              <div className="wai-breakdown" style={{ marginTop: '30px' }}>
-                <h3 style={{ marginBottom: '12px', fontSize: '14px', letterSpacing: '0.1em', color: 'var(--muted)' }}>Cognitive Index Breakdown</h3>
+              <div className="wai-breakdown">
+                <h3 className="wai-heading">Cognitive Index Breakdown</h3>
                 <div className="wai-grid">
                   {[
                     { key: 'vci', label: 'Verbal Comprehension Index (VCI)' },
@@ -163,12 +163,12 @@ const TestPage = ({ userName, email }) => {
                 </div>
               </div>
 
-              <div style={{ marginTop: '24px', textAlign: 'center', color: 'var(--muted)', fontSize: '14px' }}>
+              <div className="results-footer">
                 <p>Candidate: <strong>{userName || 'Candidate'}</strong> ({email || 'Registered'})</p>
-                <p style={{ marginTop: '4px' }}>Evaluated using calibrated item response theory curves.</p>
+                <p>Evaluated using calibrated item response theory curves.</p>
               </div>
             </div>
-            <footer className="card-footer" style={{ justifyContent: 'center' }}>
+            <footer className="card-footer">
               <button onClick={handleRestart} className="btn btn-primary">
                 Retake assessment
               </button>
@@ -181,7 +181,7 @@ const TestPage = ({ userName, email }) => {
             <div className="test-card card">
               <header className="test-header">
                 <h3 className="test-question-number">Question {currentIndex + 1} of {totalQuestions}</h3>
-                <span style={{ fontSize: '13px', color: 'var(--muted)', letterSpacing: '0.05em' }}>
+                <span className="question-type">
                   {currentQuestion.type.charAt(0).toUpperCase() + currentQuestion.type.slice(1)}
                 </span>
               </header>

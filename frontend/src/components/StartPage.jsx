@@ -90,8 +90,8 @@ const StartPage = ({ onStart }) => {
           <p className="hero-sub">
             50 scientifically calibrated questions. Complex IRT scoring. Evaluate your true cognitive potential.
           </p>
-          <div className="hero-actions" style={{ flexDirection: 'column', alignItems: 'center' }}>
-            <div style={{ display: 'flex', gap: '16px', justifyContent: 'center', flexWrap: 'wrap' }}>
+          <div className="hero-actions">
+            <div className="hero-actions-group">
               <button onClick={() => signupRef.current?.scrollIntoView({ behavior: 'smooth' })} className="btn btn-secondary">
                 Learn more
                 <svg className="arrow-right" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
@@ -101,12 +101,7 @@ const StartPage = ({ onStart }) => {
               </button>
               <button
                 onClick={handleStart}
-                className="btn btn-primary"
-                style={showAuthWarning && (!userName.trim() || !email.trim()) ? {
-                  border: '2px solid var(--accent)',
-                  color: 'var(--accent)',
-                  background: 'var(--accent-soft)'
-                } : {}}
+                className={`btn btn-primary ${showAuthWarning && (!userName.trim() || !email.trim()) ? 'btn-warn' : ''}`}
               >
                 Start test
                 <svg className="arrow-right" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
@@ -116,13 +111,7 @@ const StartPage = ({ onStart }) => {
               </button>
             </div>
             {showAuthWarning && (!userName.trim() || !email.trim()) && (
-              <p style={{
-                color: 'var(--accent)',
-                fontSize: '13px',
-                fontWeight: '500',
-                marginTop: '12px',
-                textAlign: 'center'
-              }}>
+              <p className="auth-warning">
                 Authorization is needed to start the test. Please fill your details below.
               </p>
             )}
@@ -184,9 +173,11 @@ const StartPage = ({ onStart }) => {
                   )}
                   <button
                     type="button"
-                    className="btn btn-primary"
-                    onClick={handleStart}
-                    style={{ width: '100%', marginTop: '12px' }}
+                    className="btn btn-primary signup-confirm"
+                    onClick={() => {
+                      handleEmailSignup({ preventDefault: () => {} });
+                      handleStart();
+                    }}
                   >
                     Confirm & Start Test
                     <svg className="arrow-right" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
@@ -221,11 +212,9 @@ const StartPage = ({ onStart }) => {
               Twitter
             </button>
           </div>
-          <p style={{ marginBottom: 16, color: 'var(--muted)', fontSize: '14px' }}>
-            Or sign in with email above
-          </p>
+          <p className="social-note">Or sign in with email above</p>
           {oauthStatus && (
-            <p style={{ color: 'var(--accent)', fontSize: '13px', fontWeight: '500', marginTop: '12px', textAlign: 'center' }}>
+            <p className="oauth-error">
               {oauthStatus.error}
             </p>
           )}

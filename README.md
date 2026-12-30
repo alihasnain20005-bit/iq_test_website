@@ -14,24 +14,49 @@ A Swiss-grid Brain Frame website built with a Flask backend and a React frontend
 - Email integration (Mailchimp/SendGrid)
 - Automated testing setup
 
-## Quick Start
-From the repository root, run the backend in one terminal:
+## Quick Start (One Command)
 
 ```bash
-python -m pip install -r backend/requirements.txt
-python backend/populate_db.py
-python backend/app.py
+# Windows
+start.bat
+
+# macOS / Linux / Git Bash
+./start.sh
 ```
 
-Run the frontend in a second terminal:
+This single command:
+1. Creates a Python virtual environment (first run only)
+2. Installs Flask + dependencies
+3. Seeds the SQLite database with 400,000 ultra-hard questions
+4. Builds the React frontend (first run only)
+5. Serves everything from Flask at **http://localhost:5000**
 
+Press **Ctrl+C** to stop the server.
+
+---
+
+### Manual / Development Workflow
+
+If you prefer separate terminals for hot-reload development:
+
+**Terminal 1 — Backend (API on :5000)**
+```bash
+cd backend
+python -m venv venv
+source venv/bin/activate  # Windows: venv\Scripts\activate
+pip install -r requirements.txt
+python populate_db.py
+python app.py
+```
+
+**Terminal 2 — Frontend (dev server on :3000, proxies API to :5000)**
 ```bash
 cd frontend
 npm ci
 npm start
 ```
 
-Visit http://localhost:3000. The question database, installed packages, and production build are generated locally, not stored in Git. To serve the frontend from Flask on port 5000, run `npm run build` from `frontend/` first.
+The React dev server proxies `/api/*` to the Flask backend automatically (configured in `frontend/package.json`).
 
 ## Testing
 - Run automated tests: `pytest`

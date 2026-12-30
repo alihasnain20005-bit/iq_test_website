@@ -4,6 +4,7 @@ import StartPage from './components/StartPage';
 import TestPage from './components/TestPage';
 import CognitiveWaveBackground from './components/CognitiveWaveBackground';
 import './styles/App.css';
+import './styles/WaveBackground.css';
 
 const AppRoutes = () => {
   const navigate = useNavigate();
@@ -30,13 +31,13 @@ const AppRoutes = () => {
 
 const TestRoute = () => {
   const { state } = useLocation();
-  return <TestPage userName={state?.userName} email={state?.email} />;
+  return (
+    <>
+      <CognitiveWaveBackground />
+      <TestPage userName={state?.userName} email={state?.email} />
+    </>
+  );
 };
 
-const App = () => (
-  <Router>
-    <AppRoutes />
-  </Router>
-);
-
+const App = () => (<Router><AppRoutes /></Router>);
 export default App;
